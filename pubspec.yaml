@@ -1,0 +1,65 @@
+name: huex
+description: HueX — Color Palette Generator. Extract dominant colors from camera or gallery images.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.10.0 <4.0.0'
+  flutter: '>=3.38.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # ── State Management ─────────────────────────────
+  flutter_bloc: ^8.1.6
+  equatable: ^2.0.5
+
+  # ── Image Input ──────────────────────────────────
+  image_picker: ^1.1.2
+  camera: ^0.11.0+2
+
+  # ── Color Extraction ─────────────────────────────
+  palette_generator: ^0.3.3+3
+
+  # ── Image Processing ─────────────────────────────
+  image: ^4.2.0                  # resize image before extraction
+
+  # ── Local Storage ────────────────────────────────
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
+
+  # ── Share & Export ───────────────────────────────
+  share_plus: ^10.0.0
+  screenshot: ^2.3.0
+  path_provider: ^2.1.3
+
+  # ── Permissions ──────────────────────────────────
+  permission_handler: ^11.3.1
+
+  # ── UI ───────────────────────────────────────────
+  google_fonts: ^6.2.1
+  gap: ^3.0.1
+  flutter_svg: ^2.0.10+1
+
+  # ── Utilities ────────────────────────────────────
+  uuid: ^4.4.0                   # generate unique IDs for palettes
+  intl: ^0.19.0                  # date formatting in history screen
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  hive_generator: ^2.0.1
+  build_runner: ^2.4.12
+  bloc_test: ^9.1.7
+  mocktail: ^1.0.4
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+    - assets/icons/
+
+
