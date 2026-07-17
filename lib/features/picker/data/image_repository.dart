@@ -3,13 +3,25 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
-import 'package:palette_generator/palette_generator.dart';
+import 'package:palette_generator_master/palette_generator_master.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:huex/core/constants/app_constants.dart';
 import 'package:huex/core/errors/failures.dart';
 
 /// Handles all image input and color extraction logic.
-/// Called by [PickerBloc] — never directly from UI.
+/// Uses palette_generator_master (replaces discontinued palette_generator).
+///
+/// HOW COLOR EXTRACTION WORKS (MMCQ Algorithm):
+/// 1. Image is sampled (every Nth pixel read — not all pixels)
+/// 2. All sampled pixels are plotted in a 3D RGB color cube
+/// 3. Cube is repeatedly cut in half at median color point
+/// 4. This creates N smaller cubes (one per color you want)
+/// 5. Each cube's pixels are averaged → one representative color
+/// 6. Result: N most distinct dominant colors from the image
+///
+/// palette_generator_master improves on this by:
+/// - Using LAB color space (matches human perception better than RGB)
+/// - Better scoring to avoid near-duplicate colors in results
 class ImageRepository {
   ImageRepository() : _picker = ImagePicker();
 
@@ -21,33 +33,19 @@ class ImageRepository {
     return status.isGranted;
   }
 
-  /// Request gallery permission — handles both Android 12 and below correctly.
+  /// Request gallery permission — handles Android 13+ and below.
   Future<bool> requestGalleryPermission() async {
-    // Android 13+ uses READ_MEDIA_IMAGES
-    // Android 12 and below uses READ_EXTERNAL_STORAGE
-    // image_picker handles this internally — we just need to check
     if (Platform.isAndroid) {
-      // Try photos permission first (Android 13+)
       final photos = await Permission.photos.request();
-      if (photos.isGranted) return true;
-
-      // Fallback for Android 12 and below
+      if (photos.isGranted || photos.isLimited) return true;
       final storage = await Permission.storage.request();
-      if (storage.isGranted) return true;
-
-      // Some Android versions grant limited access
-      if (photos.isLimited) return true;
-
-      return false;
+      return storage.isGranted;
     }
-
-    // iOS
     final status = await Permission.photos.request();
     return status.isGranted || status.isLimited;
   }
 
-  /// Pick an image from the device camera.
-  /// Returns the file path or null if cancelled.
+  /// Pick image from camera.
   Future<String?> pickFromCamera() async {
     final granted = await requestCameraPermission();
     if (!granted) throw const PermissionFailure();
@@ -60,19 +58,16 @@ class ImageRepository {
         maxHeight: 1920,
       );
       return xFile?.path;
-    } catch (e) {
+    } catch (_) {
       throw const ImageFailure();
     }
   }
 
-  /// Pick an image from the device gallery.
-  /// Returns the file path or null if cancelled.
-  /// Note: On Android, image_picker may work without explicit permission
-  /// on newer versions — we handle both cases gracefully.
+  /// Pick image from gallery.
+  /// Tries direct pick first — image_picker handles permissions
+  /// internally on Android 13+ via system photo picker.
   Future<String?> pickFromGallery() async {
     try {
-      // Try picking directly first — image_picker handles permissions
-      // internally on Android 13+ via photo picker
       final xFile = await _picker.pickImage(
         source: ImageSource.gallery,
         imageQuality: 85,
@@ -80,8 +75,7 @@ class ImageRepository {
         maxHeight: 1920,
       );
       return xFile?.path;
-    } catch (e) {
-      // If direct pick fails, request permission explicitly and retry
+    } catch (_) {
       final granted = await requestGalleryPermission();
       if (!granted) throw const PermissionFailure();
 
@@ -98,19 +92,28 @@ class ImageRepository {
   }
 
   /// Extract dominant colors from an image file.
-  /// Resizes image first for performance.
+  ///
+  /// Uses LAB color space for more perceptually accurate results —
+  /// colors that look different to human eyes will be treated as
+  /// more distinct by the algorithm.
+  ///
+  /// Returns up to [AppConstants.maxColorsPerPalette] colors.
   Future<List<Color>> extractColors(String imagePath) async {
     try {
       final resizedPath = await _resizeImage(imagePath);
-
       final imageProvider = FileImage(File(resizedPath));
-      final generator = await PaletteGenerator.fromImageProvider(
+
+      // Use LAB color space — better perceptual accuracy than RGB
+      // This means fewer near-duplicate colors in results
+      final generator = await PaletteGeneratorMaster.fromImageProvider(
         imageProvider,
         maximumColorCount: AppConstants.maxColorsPerPalette,
+        colorSpace: ColorSpace.lab,
       );
 
-      final colors =
-          generator.colors.take(AppConstants.maxColorsPerPalette).toList();
+      final colors = generator.colors
+          .take(AppConstants.maxColorsPerPalette)
+          .toList();
 
       if (colors.isEmpty) throw const ExtractionFailure();
 
@@ -123,6 +126,8 @@ class ImageRepository {
   }
 
   /// Resize image before extraction for performance.
+  /// Large images (e.g. 12MP camera photos) slow extraction significantly.
+  /// Resizing to 800x800 has negligible impact on color accuracy.
   Future<String> _resizeImage(String imagePath) async {
     try {
       final bytes = await File(imagePath).readAsBytes();

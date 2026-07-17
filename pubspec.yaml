@@ -4,7 +4,7 @@ publish_to: 'none'
 version: 1.0.0+1
 
 environment:
-  sdk: '>=3.10.0 <4.0.0'
+  sdk: '>=3.3.0 <4.0.0'
   flutter: '>=3.38.0'
 
 dependencies:
@@ -19,11 +19,11 @@ dependencies:
   image_picker: ^1.1.2
   camera: ^0.11.0+2
 
-  # ── Color Extraction ─────────────────────────────
-  palette_generator: ^0.3.3+3
+  # ── Color Extraction (replaces discontinued palette_generator) ───
+  palette_generator_master: ^1.0.4
 
   # ── Image Processing ─────────────────────────────
-  image: ^4.2.0                  # resize image before extraction
+  image: ^4.2.0
 
   # ── Local Storage ────────────────────────────────
   hive: ^2.2.3
@@ -43,8 +43,8 @@ dependencies:
   flutter_svg: ^2.0.10+1
 
   # ── Utilities ────────────────────────────────────
-  uuid: ^4.4.0                   # generate unique IDs for palettes
-  intl: ^0.19.0                  # date formatting in history screen
+  uuid: ^4.4.0
+  intl: ^0.19.0
 
 dev_dependencies:
   flutter_test:
@@ -54,12 +54,48 @@ dev_dependencies:
   build_runner: ^2.4.12
   bloc_test: ^9.1.7
   mocktail: ^1.0.4
+  flutter_launcher_icons: ^0.14.4
+  flutter_native_splash: ^2.4.4
+
+
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: true
+  image_path: "assets/images/s_gold.png"
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/images/s_gold.png"
+  min_sdk_android: 21
+  remove_alpha_ios: true
+
+flutter_native_splash:
+  color: "#FFFFFF"
+  color_dark: "#121212"
+
+  image: assets/images/s_gold.png
+  image_dark: assets/images/s_gold.png
+
+#  branding: assets/images/s_gold.png
+#  branding_mode: bottom
+#  branding_dark: assets/images/s_gold.png
+
+  android_12:
+    image: assets/images/s_gold.png
+    image_dark: assets/images/s_gold.png
+    color: "#FFFFFF"
+    color_dark: "#121212"
+    icon_background_color: "#FFFFFF"
+    icon_background_color_dark: "#121212"
+#    branding: assets/images/s_gold.png
+#    branding_dark: assets/images/s_gold.png
+#    branding_mode: bottom
+
+  android: true
+  ios: true
+  fullscreen: true
+  ios_content_mode: scaleAspectFit
 
 flutter:
   uses-material-design: true
-
   assets:
     - assets/images/
     - assets/icons/
-
-

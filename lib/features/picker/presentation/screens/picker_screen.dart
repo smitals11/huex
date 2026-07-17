@@ -114,8 +114,7 @@ class _PickerScreenState extends State<PickerScreen>
                 ),
               ),
               const SizedBox(width: 12),
-              Text(AppConstants.appName,
-                  style: AppTextStyles.headingLarge),
+              const Text(AppConstants.appName, style: AppTextStyles.headingLarge),
             ],
           ),
           const SizedBox(height: 20),
@@ -242,9 +241,7 @@ class _PickerScreenState extends State<PickerScreen>
                           AppRoutes.palette,
                           arguments: {
                             'imagePath': palette.imagePath,
-                            'colors': palette.colorValues
-                                .map((v) => Color(v))
-                                .toList(),
+                            'colors': palette.colorValues.map((v) => Color(v)).toList(),
                             'readOnly': true,
                           },
                         ),

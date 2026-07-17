@@ -40,8 +40,6 @@ abstract class AppConstants {
   static const String cssCopied = 'CSS variable copied!';
   static const String paletteSaved = 'Palette saved to history';
   static const String paletteDeleted = 'Palette removed';
-  static const String extractionError =
-      'Could not extract colors. Try a different image.';
-  static const String permissionDenied =
-      'Permission denied. Please enable in Settings.';
+  static const String extractionError = 'Could not extract colors. Try a different image.';
+  static const String permissionDenied = 'Permission denied. Please enable in Settings.';
 }
